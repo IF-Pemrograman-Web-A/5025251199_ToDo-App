@@ -21,6 +21,37 @@ function sendResponse($statusCode, $status, $message, $data = null) {
     exit;
 }
 
+function saveBase64Image($base64String) {
+    if (empty($base64String) || strpos($base64String, 'data:image/') !== 0) {
+        return null;
+    }
+
+    if (preg_match('/^data:image\/(\w+);base64,/', $base64String, $matches)) {
+        $ext = strtolower($matches[1]);
+        if ($ext === 'jpeg') $ext = 'jpg';
+        if (!in_array($ext, ['jpg', 'png', 'gif', 'webp'])) {
+            return null;
+        }
+
+        $data = substr($base64String, strpos($base64String, ',') + 1);
+        $decoded = base64_decode($data);
+        if ($decoded === false) {
+            return null;
+        }
+
+        $uploadDir = __DIR__ . '/../uploads/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $fileName = uniqid('todo_', true) . '.' . $ext;
+        if (file_put_contents($uploadDir . $fileName, $decoded)) {
+            return 'uploads/' . $fileName;
+        }
+    }
+    return null;
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 $id = isset($_GET['id']) ? intval($_GET['id']) : null;
 
@@ -66,9 +97,10 @@ switch ($method) {
         $description = trim($input['description'] ?? '');
         $deadline = !empty($input['deadline']) ? $input['deadline'] : null;
         $type = in_array($input['type'] ?? '', ['personal', 'shared']) ? $input['type'] : 'personal';
+        $imagePath = saveBase64Image($input['image'] ?? null);
 
-        $stmt = $conn->prepare("INSERT INTO todos (title, description, deadline, type) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("ssss", $title, $description, $deadline, $type);
+        $stmt = $conn->prepare("INSERT INTO todos (title, description, deadline, type, image_path) VALUES (?, ?, ?, ?, ?)");
+        $stmt->bind_param("sssss", $title, $description, $deadline, $type, $imagePath);
 
         if ($stmt->execute()) {
             $newId = $stmt->insert_id;
@@ -78,7 +110,8 @@ switch ($method) {
                 "description" => $description,
                 "deadline" => $deadline,
                 "status" => "pending",
-                "type" => $type
+                "type" => $type,
+                "image_path" => $imagePath
             ];
             sendResponse(201, "success", "Task created successfully.", $newData);
         } else {
@@ -117,8 +150,11 @@ switch ($method) {
             $deadline = !empty($input['deadline']) ? $input['deadline'] : $existing['deadline'];
             $status = in_array($input['status'] ?? '', ['pending', 'completed']) ? $input['status'] : $existing['status'];
 
-            $stmt = $conn->prepare("UPDATE todos SET title = ?, description = ?, deadline = ?, status = ? WHERE id = ?");
-            $stmt->bind_param("ssssi", $title, $description, $deadline, $status, $id);
+            $newImage = saveBase64Image($input['image'] ?? null);
+            $imagePath = $newImage ? $newImage : ($input['existing_image'] ?? $existing['image_path']);
+
+            $stmt = $conn->prepare("UPDATE todos SET title = ?, description = ?, deadline = ?, status = ?, image_path = ? WHERE id = ?");
+            $stmt->bind_param("sssssi", $title, $description, $deadline, $status, $imagePath, $id);
         }
 
         if ($stmt->execute()) {
@@ -133,10 +169,12 @@ switch ($method) {
             sendResponse(400, "error", "Bad Request: Task 'id' parameter in URL is required.");
         }
 
-        $check = $conn->prepare("SELECT id FROM todos WHERE id = ?");
+        $check = $conn->prepare("SELECT image_path FROM todos WHERE id = ?");
         $check->bind_param("i", $id);
         $check->execute();
-        if ($check->get_result()->num_rows === 0) {
+        $row = $check->get_result()->fetch_assoc();
+
+        if (!$row) {
             sendResponse(404, "error", "Not Found: Task with ID $id does not exist.");
         }
 
@@ -144,6 +182,9 @@ switch ($method) {
         $stmt->bind_param("i", $id);
 
         if ($stmt->execute()) {
+            if (!empty($row['image_path']) && file_exists(__DIR__ . '/../' . $row['image_path'])) {
+                unlink(__DIR__ . '/../' . $row['image_path']);
+            }
             sendResponse(200, "success", "Task deleted successfully.", ["deleted_id" => $id]);
         } else {
             sendResponse(500, "error", "Internal Server Error: Failed to delete task.");

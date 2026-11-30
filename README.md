@@ -1,45 +1,64 @@
-# Toolis — Todo App [E06: The Endpoint of Portals]
+# Toolis — Todo App [E07: The Surface Realm]
 
 ## Identitas
 - **Nama:** Muhammad Aqsan
 - **NRP:** 5025251199
 - **Kelas:** Pemrograman Web A
 
+**Live Deployment:** [https://toolis-web.infy.click](https://toolis-web.infy.click)
+
 ## Deskripsi
-Toolis (ToDo List) adalah aplikasi manajemen tugas harian dan organisasi berbasis PHP & MySQL. Pada pembaruan **[E06]**, arsitektur aplikasi telah dimigrasikan menjadi **RESTful API** (`api/todos.php`) dengan pertukaran data berbasis JSON. Seluruh operasi CRUD kini dikonsumsi secara asinkron di sisi frontend menggunakan JavaScript `fetch()` API tanpa *page reload*, lengkap dengan implementasi HTTP Status Code (`200`, `201`, `400`, `404`) serta dukungan fitur PWA (*Progressive Web App*) dan kamera dari versi sebelumnya.
+TOOLIS adalah aplikasi web manajemen tugas (*To-Do List*) berbasis PHP, MySQL, dan Progressive Web App (PWA) yang mendukung pengelolaan daftar tugas personal maupun bersama (*shared*), mode gelap (*dark mode*), serta lampiran gambar melalui unggahan file atau kamera perangkat.
 
-## Spesifikasi RESTful API (`api/todos.php`)
+---
 
-| HTTP Method | Endpoint | Deskripsi | Success Code | Error Code |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/api/todos.php?type={type}` | Mengambil daftar tugas (`personal` / `shared`) | `200 OK` | `404 Not Found`, `500 Internal Server Error` |
-| **POST** | `/api/todos.php` | Menambahkan tugas baru | `201 Created` | `400 Bad Request`, `500 Internal Server Error` |
-| **PUT** | `/api/todos.php?id={id}` | Memperbarui seluruh data tugas | `200 OK` | `400 Bad Request`, `404 Not Found` |
-| **PATCH** | `/api/todos.php?id={id}` | Mengubah status tugas (`pending` / `completed`) | `200 OK` | `400 Bad Request`, `404 Not Found` |
-| **DELETE** | `/api/todos.php?id={id}` | Menghapus tugas berdasarkan ID | `200 OK` | `400 Bad Request`, `404 Not Found` |
+## Fitur Utama
 
-## Struktur Berkas Projek
-```text
+- **Manajemen Tugas (CRUD):** Tambah, lihat detail, ubah status (*On Progress* / *Done*), edit, dan hapus tugas secara *real-time* melalui REST API (`api/todos.php`).
+- **Kategori Tugas:** Pemisahan tampilan antara daftar tugas **Personal** dan **Shared**.
+- **Lampiran Gambar & Kamera:** Mendukung unggahan gambar dari penyimpanan perangkat maupun pengambilan foto langsung melalui kamera browser (membutuhkan koneksi HTTPS) — *telah diperbarui sehingga path gambar tersimpan dengan benar ke database.*
+- **Dark Mode:** Pengaturan tema terang dan gelap yang tersimpan pada preferensi pengguna.
+- **Dukungan PWA & Offline Fallback:** Dilengkapi dengan `manifest.json`, ikon aplikasi (`icon-192.png`, `icon-512.png`), Service Worker (`sw.js`), serta halaman `offline.html` saat koneksi terputus.
+- **Keamanan Konfigurasi:** Kredensial database dipisahkan menggunakan file `.env` (diabaikan oleh Git melalui `.gitignore`) dan disediakan template `.env.example`.
+
+---
+
+## Catatan Deployment & Konfigurasi
+- **Hosting & SSL:** Di-deploy menggunakan InfinityFree pada domain [https://toolis-web.infy.click](https://toolis-web.infy.click) dengan sertifikat HTTPS aktif untuk mendukung fitur kamera dan PWA.
+- **Keamanan Kredensial:** Konfigurasi database dipisahkan ke file `.env` (diabaikan melalui `.gitignore`) menggunakan format dari `.env.example`.
+- **Database:** Menggunakan MySQL dengan skema tabel dari `todo_db.sql`.
+
+---
+
+## Struktur Proyek
+
+```
 ├── api/
-│   └── todos.php     # Endpoint RESTful API (GET, POST, PUT, PATCH, DELETE)
-├── config.php        # Konfigurasi koneksi ke database MySQL
-├── data.sql          # Script DDL/DML tabel database 'todo_db'
-├── header.php        # Komponen header web & toggle tema
-├── menu-bar.php      # Komponen navigasi sidebar
-├── content.php       # Komponen utama UI (Task List, Detail, & Form CRUD)
-├── action.php        # Handler pemrosesan query database & file upload
-├── index.php         # Halaman utama (Personal Tasks)
-├── shared.php        # Halaman tugas kelompok (Shared Tasks)
-├── footer.php        # Komponen footer web
-├── style.css         # File penataan gaya (CSS)
-├── script.js         # # Handler asynchronous fetch() REST API, kamera, & registrasi PWA
-├── manifest.json     # Konfigurasi PWA Manifest & App Icons
-├── sw.js             # Service Worker script untuk pengolahan Cache & Offline mode
-├── offline.html      # Tampilan fallback saat jaringan offline
-├── icon-192.png      # Ikon PWA resolusi 192x192 px
-├── icon-512.png      # Ikon PWA resolusi 512x512 px
-└── uploads/          # Folder tempat penyimpanan fisik berkas gambar
+│   └── todos.php          # Endpoint REST API untuk operasi CRUD tugas
+├── readme image/          # Aset dokumentasi untuk README
+├── uploads/               # Direktori penyimpanan lampiran gambar tugas
+├── .env                   # Konfigurasi environment lokal (tidak di-push ke GitHub)
+├── .env.example           # Template konfigurasi environment variables
+├── .gitignore             # Daftar file/folder yang dikecualikan dari Git
+├── action.php             # Handler aksi form dan unggahan gambar
+├── config.php             # Koneksi database MySQL membaca file .env
+├── content.php            # Komponen tampilan daftar dan detail tugas
+├── data.sql               # Skema/data awal database
+├── footer.php             # Bagian footer halaman
+├── header.php             # Bagian header halaman dan meta PWA
+├── icon-192.png           # Ikon aplikasi PWA (192x192)
+├── icon-512.png           # Ikon aplikasi PWA (512x512)
+├── index.php              # Halaman utama aplikasi
+├── manifest.json          # Konfigurasi Progressive Web App (PWA)
+├── menu-bar.php           # Navigasi menu Personal & Shared
+├── offline.html           # Halaman fallback saat offline
+├── README.md              # Dokumentasi proyek
+├── script.js              # Logika interaktif frontend, kamera, & dark mode
+├── shared.php             # Tampilan halaman daftar tugas bersama
+├── style.css              # Styling antarmuka aplikasi
+├── sw.js                  # Service Worker untuk caching dan offline mode
+├── test.http              # File pengujian endpoint REST API
+└── todo_db.sql            # File dump database MySQL untuk deployment
 ```
 
-## Bukti Pengujian RESTful API & HTTP Status Codes
-*Pengujian seluruh HTTP Method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) beserta penanganan response code sukses (`200`, `201`) dan error (`400`, `404`) melalui Chrome DevTools:*
+## Bukti Deployment

@@ -96,7 +96,7 @@ function renderTaskList(todos) {
     }).join("");
 }
 
-function initApiFormHandler() {
+function initApiFormHandler() {                                                                         // Ngirim Formulir ke API
     const taskForm = document.getElementById("task-form");
     if (!taskForm) return;
 
@@ -108,7 +108,9 @@ function initApiFormHandler() {
             title: document.getElementById("task-title").value.trim(),
             description: document.getElementById("task-desc").value.trim(),
             deadline: document.getElementById("task-deadline").value || null,
-            type: getCurrentPageType()
+            type: getCurrentPageType(),
+            image: document.getElementById("camera-base64").value || null,
+            existing_image: document.getElementById("existing-image").value || null
         };
 
         const isEditMode = Boolean(taskId);
@@ -284,8 +286,9 @@ function initCameraEvents() {
             webcamCanvas.height = webcamVideo.videoHeight;
             context.drawImage(webcamVideo, 0, 0, webcamCanvas.width, webcamCanvas.height);
 
-            const base64Data = webcamCanvas.toDataURL("image/jpeg");
+            const base64Data = webcamCanvas.toDataURL("image/jpeg", 0.8); 
             if (cameraBase64Input) cameraBase64Input.value = base64Data;
+            if (taskImageInput) taskImageInput.value = ""; 
             if (imagePreview) imagePreview.src = base64Data;
             if (imagePreviewContainer) imagePreviewContainer.style.display = "block";
 
@@ -303,13 +306,16 @@ function initCameraEvents() {
             if (file) {
                 const reader = new FileReader();
                 reader.onload = (event) => {
-                    if (imagePreview) imagePreview.src = event.target.result;
+                    const base64Data = event.target.result;
+                    if (cameraBase64Input) cameraBase64Input.value = base64Data; // Simpan ke hidden input!
+                    if (imagePreview) imagePreview.src = base64Data;
                     if (imagePreviewContainer) imagePreviewContainer.style.display = "block";
                 };
                 reader.readAsDataURL(file);
             }
         });
     }
+
 }
 
 if ("serviceWorker" in navigator) {
@@ -318,44 +324,44 @@ if ("serviceWorker" in navigator) {
     });
 }
 
-function stopCameraStream() {
-    const cameraContainer = document.getElementById("camera-container");
-    if (mediaStream) {
-        mediaStream.getTracks().forEach(track => track.stop());
-        mediaStream = null;
-    }
-    if (cameraContainer) cameraContainer.style.display = "none";
+    function stopCameraStream() {
+        const cameraContainer = document.getElementById("camera-container");
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        if (cameraContainer) cameraContainer.style.display = "none";
 }
 
-function editTask(todo) {
-    if (!todo) return;
+    function editTask(todo) {
+        if (!todo) return;
 
-    document.getElementById("task-id").value = todo.id;
-    document.getElementById("task-title").value = todo.title;
-    document.getElementById("task-desc").value = todo.description || "";
-    document.getElementById("task-deadline").value = todo.deadline || "";
-    document.getElementById("existing-image").value = todo.image_path || "";
+        document.getElementById("task-id").value = todo.id;
+        document.getElementById("task-desc").value = todo.description;
+        document.getElementById("task-title").value = todo.title || "";
+        document.getElementById("task-deadline").value = todo.deadline || "";
+        document.getElementById("existing-image").value = todo.image_path || "";
 
-    document.getElementById("form-title").textContent = "Edit Task";
-    document.getElementById("btn-submit").textContent = "Update Task";
-    document.getElementById("btn-cancel").style.display = "block";
+        document.getElementById("form-title").textContent = "Edit Task";
+        document.getElementById("btn-submit").textContent = "Update Task";
+        document.getElementById("btn-cancel").style.display = "block";
 
-    document.getElementById("task-form").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("task-form").scrollIntoView({ behavior: "smooth" });
 }
 
-function resetForm() {
-    stopCameraStream();
-    const pageType = getCurrentPageType();
-    const capitalizedType = pageType.charAt(0).toUpperCase() + pageType.slice(1);
+    function resetForm() {
+        stopCameraStream();
+        const pageType = getCurrentPageType();
+        const capitalizedType = pageType.charAt(0).toUpperCase() + pageType.slice(1);
 
-    document.getElementById("task-id").value = "";
-    document.getElementById("existing-image").value = "";
-    const cameraBase64Input = document.getElementById("camera-base64");
-    if (cameraBase64Input) cameraBase64Input.value = "";
-    const imagePreviewContainer = document.getElementById("image-preview-container");
-    if (imagePreviewContainer) imagePreviewContainer.style.display = "none";
-    document.getElementById("task-form").reset();
-    document.getElementById("form-title").textContent = `Add ${capitalizedType} Task`;
-    document.getElementById("btn-submit").textContent = "Save Task";
-    document.getElementById("btn-cancel").style.display = "none";
+        document.getElementById("task-id").value = "";
+        document.getElementById("existing-image").value = "";
+        const cameraBase64Input = document.getElementById("camera-base64");
+        if (cameraBase64Input) cameraBase64Input.value = "";
+        const imagePreviewContainer = document.getElementById("image-preview-container");
+        if (imagePreviewContainer) imagePreviewContainer.style.display = "none";
+        document.getElementById("task-form").reset();
+        document.getElementById("form-title").textContent = `Add ${capitalizedType} Task`;
+        document.getElementById("btn-submit").textContent = "Save Task";
+        document.getElementById("btn-cancel").style.display = "none";
 }

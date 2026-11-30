@@ -1,0 +1,40 @@
+### 1. GET Daftar Tugas Personal (200 OK)
+GET http://localhost/E06_The_Endpoint_of_Portals/api/todos.php?type=personal
+
+### 2. POST Tambah Tugas Baru (201 Created)
+POST http://localhost/E06_The_Endpoint_of_Portals/api/todos.php
+Content-Type: application/json
+
+{
+    "title": "Demo Evaluasi PWeb",
+    "description": "Pengujian RESTful API dengan REST Client",
+    "deadline": "2026-11-25",
+    "type": "personal"
+}
+
+### 3. PATCH Ubah Status Tugas (200 OK)
+PATCH http://localhost/E06_The_Endpoint_of_Portals/api/todos.php?id=1
+Content-Type: application/json
+
+{
+    "status": "completed"
+}
+
+### 4. POST Error Validasi Input Kosong (400 Bad Request)
+POST http://localhost/E06_The_Endpoint_of_Portals/api/todos.php
+Content-Type: application/json
+
+{}
+
+### 5. DELETE Error ID Tidak Ditemukan (404 Not Found)
+DELETE http://localhost/E06_The_Endpoint_of_Portals/api/todos.php?id=99999
+
+### 6. PUT Edit Seluruh Data Tugas ID 1 (200 OK)
+PUT http://localhost/E06_The_Endpoint_of_Portals/api/todos.php?id=1
+Content-Type: application/json
+
+{
+    "title": "Judul Tugas Baru Setelah Di-PUT",
+    "description": "Deskripsi diperbarui lewat metode PUT",
+    "deadline": "2026-11-30"
+}
