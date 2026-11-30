@@ -62,3 +62,15 @@ TOOLIS adalah aplikasi web manajemen tugas (*To-Do List*) berbasis PHP, MySQL, d
 ```
 
 ## Bukti Deployment
+
+1. **Tampilan Website Live (`https://toolis-web.infy.click`) dengan HTTPS Aktif:**
+   <br>
+   <img width="959" height="506" alt="Screenshot 2026-11-30 003522" src="https://github.com/user-attachments/assets/d1400015-3e79-4994-8583-6fe30c0b9324" />
+
+2. **Pengujian Fitur Tambah Tugas & Lampiran Gambar/Kamera:**
+   <br>
+   <img width="959" height="506" alt="Screenshot 2026-11-30 003646" src="https://github.com/user-attachments/assets/78c63e1c-eea1-4d06-b19d-8247d6aa9b81" />
+
+3. **Dashboard Hosting InfinityFree & Konfigurasi Database MySQL:**
+   <br>
+   <img width="959" height="514" alt="Screenshot 2026-11-30 084309" src="https://github.com/user-attachments/assets/e348790f-d614-4f49-ba03-088cd8fb0f8b" />
